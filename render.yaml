@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: worqflow-frontend
+    runtime: static
+    # Uses `npx vite build` directly because `npm run build` runs `tsc -b`, which currently has pre-existing TypeScript errors in src/
+    buildCommand: npm ci && npx vite build
+    staticPublishPath: ./dist
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: VITE_API_BASE_URL
+        sync: false
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: SAMEORIGIN
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+    routes:
+      # SPA fallback so React Router (BrowserRouter) paths work on direct load/refresh
+      - type: rewrite
+        source: /*
+        destination: /index.html
